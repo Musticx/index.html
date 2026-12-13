@@ -546,9 +546,8 @@
       border-color: #38bdf8;
       background: rgba(56, 189, 248, 0.16);
       color: #fff;
-    }
-
-    /* Savaş Üst Bar, Kombo/Tehlike Göstergesi & Hikaye Bandı */
+      }
+        /* Savaş Üst Bar, Kombo/Tehlike Göstergesi & Hikaye Bandı */
     #savas-ust {
       position: absolute;
       top: 0;
@@ -738,8 +737,7 @@
         <button id="magazaAcBtn" class="yan-btn" type="button">Mağaza</button>
       </div>
     </div>
-
-    <!-- Ayarlar Ekranı (Ana Sekme -> İçeride Ses Butonu ile Yeni Sekme Açılır) -->
+        <!-- Ayarlar Ekranı (Ana Sekme -> İçeride Ses Butonu ile Yeni Sekme Açılır) -->
     <div id="ayar-ekran" class="katman gizli">
       <div class="katman-ust">
         <button id="ayarGeriBtn" class="geri-btn" type="button">← Geri</button>
@@ -922,8 +920,9 @@
       <button id="tekrarDeneBtn" class="pencere-btn btn-sifirla" type="button">Tekrar Dene</button>
       <button id="bitisMenuBtn" class="pencere-btn btn-anamenu" type="button">Ana Menü</button>
     </div>
-            </div>
-              <script>
+  </div>
+
+  <script>
     // 20 Gemi: 1-10 arası orta hızda dengeli düşüş sağlar; 11-20 arası ise özelliklerine göre hızlı ve zorlu gelir.
     const GEMILER = [
       { id: 1, ad: "Orion-1", fiyat: 0, guc: 30, hiz: 36, yayilim: 22, mermiSayi: 2, aci: 0.10, hasar: 1.35, altinCarpani: 1.05, baslangicKalkan: 0, maxKalkan: 1, canYenileSn: 0, cekimYaricap: 125, ozelTur: "altin_kirinti", ozelDeger: 5, ozellikAd: "Kırılımda +5 Ek Altın", renk: "#ea580c", alev: "#ff9f43", not: "Ücretsiz Başlangıç Gemisi · Orta Hızda Dengeli Akış" },
@@ -978,15 +977,22 @@
       { ad: "Sakin Rüzgar", metin: "Nesneler daha yumuşak süzülüyor.", sureMs: 6000, altinBonus: 1.0, hizBonus: 0.90 },
       { ad: "Yoğun Kuşak", metin: "Uzaydan daha fazla taş ve yaratık geliyor.", sureMs: 6500, altinBonus: 1.25, hizBonus: 1.10 }
     ];
-                   const MAX_CAN = 3;
+        const MAX_CAN = 3;
     const MAX_TEHLIKE = 5;
 
     const ORT_HIZ = GEMILER.reduce((acc, g) => acc + g.hiz, 0) / GEMILER.length;
     const ORT_YAYILIM = GEMILER.reduce((acc, g) => acc + g.yayilim, 0) / GEMILER.length;
 
+    let turSkor = 0;
+    let komboSayaci = 0;
+
     function guvenliSayi(anahtar, varsayilan = 0) {
-      const ham = Number(localStorage.getItem(anahtar));
-      return Number.isFinite(ham) && ham >= 0 ? Math.floor(ham) : varsayilan;
+      try {
+        const ham = Number(localStorage.getItem(anahtar));
+        return Number.isFinite(ham) && ham >= 0 ? Math.floor(ham) : varsayilan;
+      } catch (_) {
+        return varsayilan;
+      }
     }
 
     function guvenliListe(anahtar, varsayilan) {
@@ -1002,7 +1008,7 @@
     function guvenliNesne(anahtar, varsayilan) {
       try {
         const parsed = JSON.parse(localStorage.getItem(anahtar) || "null");
-        if (parsed && typeof parsed === "object") {
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
           return { ...varsayilan, ...parsed };
         }
       } catch (_) {}
@@ -1064,7 +1070,6 @@
     const efektAcKapatBtn = document.getElementById("efektAcKapatBtn");
     const muzikListeEl = document.getElementById("muzikListe");
 
-    // Gerçek oturum takipçisi (tarayıcıdaki açık sekmeleri nabız ile sayar; uydurma sayı üretmez)
     const oturumId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     function aktifOturumGuncelle() {
       try {
@@ -1085,24 +1090,24 @@
 
     let toplamSkor = guvenliSayi("musticx_toplam_skor", 0);
     let altin = guvenliSayi("musticx_altin", 0);
-    let sahipOlunanGemiler = guvenliListe("mustikcx_sahip_gemiler", [1]);
+    let sahipOlunanGemiler = guvenliListe("musticx_sahip_gemiler", [1]);
     if (!sahipOlunanGemiler.includes(1)) sahipOlunanGemiler.unshift(1);
 
-    let seciliGemiId = guvenliSayi("mustikcx_secili_gemi", 1);
+    let seciliGemiId = guvenliSayi("musticx_secili_gemi", 1);
     if (!sahipOlunanGemiler.includes(seciliGemiId)) seciliGemiId = 1;
 
-    let yukseltmeSeviyeleri = guvenliNesne("mustikcx_yukseltmeler", {
+    let yukseltmeSeviyeleri = guvenliNesne("musticx_yukseltmeler", {
       hasar: 0,
       kalkan: 0,
       altin: 0,
       cekim: 0
     });
 
-    const kayitliSes = localStorage.getItem("mustikcx_muzik_seviye");
+    const kayitliSes = localStorage.getItem("musticx_muzik_seviye");
     let ayarlar = {
-      muzikAcik: localStorage.getItem("mustikcx_muzik_acik") !== "0",
-      efektAcik: localStorage.getItem("mustikcx_efekt_acik") !== "0",
-      seciliMuzik: guvenliSayi("mustikcx_secili_muzik", 0),
+      muzikAcik: localStorage.getItem("musticx_muzik_acik") !== "0",
+      efektAcik: localStorage.getItem("musticx_efekt_acik") !== "0",
+      seciliMuzik: guvenliSayi("musticx_secili_muzik", 0),
       muzikSeviye: kayitliSes !== null ? Math.min(100, Math.max(0, Number(kayitliSes) || 0)) : 45
     };
     if (ayarlar.seciliMuzik >= MUZIK_PARCALARI.length) ayarlar.seciliMuzik = 0;
@@ -1176,7 +1181,7 @@
         kayitlariYaz();
       }
     };
-            let sesCtx = null;
+       let sesCtx = null;
     let muzikZamanlayici = null;
     let akorAdimi = 0;
 
@@ -1258,15 +1263,17 @@
     }
 
     function kayitlariYaz() {
-      localStorage.setItem("mustikcx_toplam_skor", String(toplamSkor));
-      localStorage.setItem("mustikcx_altin", String(altin));
-      localStorage.setItem("mustikcx_sahip_gemiler", JSON.stringify(sahipOlunanGemiler));
-      localStorage.setItem("mustikcx_secili_gemi", String(seciliGemiId));
-      localStorage.setItem("mustikcx_yukseltmeler", JSON.stringify(yukseltmeSeviyeleri));
-      localStorage.setItem("mustikcx_muzik_acik", ayarlar.muzikAcik ? "1" : "0");
-      localStorage.setItem("mustikcx_efekt_acik", ayarlar.efektAcik ? "1" : "0");
-      localStorage.setItem("mustikcx_secili_muzik", String(ayarlar.seciliMuzik));
-      localStorage.setItem("mustikcx_muzik_seviye", String(ayarlar.muzikSeviye));
+      try {
+        localStorage.setItem("musticx_toplam_skor", String(toplamSkor));
+        localStorage.setItem("musticx_altin", String(altin));
+        localStorage.setItem("musticx_sahip_gemiler", JSON.stringify(sahipOlunanGemiler));
+        localStorage.setItem("musticx_secili_gemi", String(seciliGemiId));
+        localStorage.setItem("musticx_yukseltmeler", JSON.stringify(yukseltmeSeviyeleri));
+        localStorage.setItem("musticx_muzik_acik", ayarlar.muzikAcik ? "1" : "0");
+        localStorage.setItem("musticx_efekt_acik", ayarlar.efektAcik ? "1" : "0");
+        localStorage.setItem("musticx_secili_muzik", String(ayarlar.seciliMuzik));
+        localStorage.setItem("musticx_muzik_seviye", String(ayarlar.muzikSeviye));
+      } catch (_) {}
     }
 
     function aktifGemiyiGetir() {
@@ -1453,13 +1460,11 @@
         });
         muzikListeEl.appendChild(btn);
       });
-                }
-                    let w = 0, h = 0;
+                                                      }
+       let w = 0, h = 0;
     let mod = "ana";
-    let turSkor = 0;
     let can = MAX_CAN;
     let kalkan = 0;
-    let komboSayaci = 0;
     let tehlikeSayaci = 0;
     let firtinaKalanMs = 0;
     let overdriveKalanMs = 0;
@@ -1646,8 +1651,6 @@
       efektCal(540, 0.036, "triangle", 0.012);
     }
 
-    // İlk 10 gemi: orta hızda dengeli (0.94x - 1.12x)
-    // Diğer 10 gemi (11-20): geminin hızı ve yayılımının yarısına göre hızlı akış (1.18x - 1.50x)
     function gemiyeGoreDususHiziCarpani(g) {
       const hizOrani = g.hiz / ORT_HIZ;
       const yariYayilimOrani = (g.yayilim * 0.5) / (ORT_YAYILIM * 0.5);
@@ -1655,12 +1658,10 @@
 
       if (g.id <= 10) {
         const ortaKademe = 0.94 + ((g.id - 1) / 9) * 0.14;
-        const inceAyar = Math.min(1.14, Math.max(0.92, ortaKademe * (0.88 + birlesik * 0.14)));
-        return inceAyar;
+        return Math.min(1.14, Math.max(0.92, ortaKademe * (0.88 + birlesik * 0.14)));
       } else {
         const hizliKademe = 1.18 + ((g.id - 11) / 9) * 0.24;
-        const inceAyar = Math.min(1.52, Math.max(1.16, hizliKademe * (0.90 + birlesik * 0.10)));
-        return inceAyar;
+        return Math.min(1.52, Math.max(1.16, hizliKademe * (0.90 + birlesik * 0.10)));
       }
     }
 
@@ -1753,8 +1754,9 @@
         odul: Math.round(cfg.odul * (0.85 + aktifG.id * 0.04)),
         aci: 0
       });
-                }
-                   function nesneCiz(n) {
+    }
+
+    function nesneCiz(n) {
       ctx.save();
       ctx.translate(n.x, n.y);
 
@@ -1937,8 +1939,7 @@
       }
       ustBarDurumGuncelle();
     }
-
-    function dongu(simdi = performance.now()) {
+        function dongu(simdi = performance.now()) {
       const dtMs = Math.min(50, Math.max(0, simdi - sonZaman));
       sonZaman = simdi;
 
@@ -2221,8 +2222,9 @@
       }
 
       requestAnimationFrame(dongu);
-  }
-                    // Ayarlar & İç İçe Ses Sekmesi Olayları
+    }
+
+    // Ayarlar & İç İçe Ses Sekmesi Olayları
     document.getElementById("ayarAcBtn").addEventListener("click", () => {
       sesBaglamiHazirla();
       aktifOturumGuncelle();
